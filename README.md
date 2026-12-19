@@ -11,10 +11,17 @@ robomimic operator labels and task-success labels.
 | setting | jerk | SAL | TED | episode length |
 |---|---|---|---|---|
 | can/mh, no length control (skill) | 0.584 | 0.952 | 0.558 | 0.957 |
-| can/mh, duration-matched (skill)  | 0.896 | 0.628 | 0.359 | 0.485 |
+| can/mh, duration-matched (skill)  | 0.896\* | 0.628 | 0.359 | 0.485 |
 | can/mg, T fixed at 150 (success)  | 0.706 | 0.454 | 0.376 | 0.500 |
 
 Detection AUROC. Above 0.500 = ranks quality correctly; below = inverted.
+
+\* This value does not show that jerk ranks skill better than SAL. It comes
+almost entirely from one pair of operators: of the 40 demonstrations compared
+(better and worse operators only, 140 to 175 steps long), 28 of the 33
+better-operator ones are from one person, and all 7 worse-operator ones are
+from another. Across the four better/worse operator pairs, with no length
+control, jerk's AUROC ranges from 0.28 to 0.97 (`results/reanalysis.txt`).
 
 Downstream (GMM-BC, 10 seeds): filtering can/mg by TED produces a **worse**
 policy than a random subset of the same size (0.240 vs. 0.360 and 0.380 for
@@ -48,6 +55,15 @@ export MUJOCO_GL=egl
 
 Python 3.12+ will not work: `mujoco` 2.x ships no wheels for it, and
 `robosuite` 1.4.1 asserts against MuJoCo 3.x joint-type enums.
+
+The policies were trained on Python 3.11 with torch 2.13, robomimic 0.5.0, and
+diffusers 0.11.1. The later runs in `results/train_results_v2.csv` used Python
+3.10 and torch 2.14.1.
+
+The commands below use robomimic's v1.4.1 data files (`*_v141.hdf5`). The
+download script in robomimic 0.5.0 fetches the v1.5 files instead; the v1.4.1
+files are linked in the
+[robomimic v0.3 docs](https://robomimic.github.io/docs/v0.3/datasets/robomimic_v0.1.html).
 
 ## Reproducing
 
