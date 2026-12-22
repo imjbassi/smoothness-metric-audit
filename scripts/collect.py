@@ -33,6 +33,17 @@ def parse_run(run_dir):
     return hits
 
 
+def final_eval(run_dir):
+    """Success rate of the last rollout evaluation, from the run's log.txt.
+    (Checkpoints are only saved on a new best, so they cannot give it.)"""
+    evals = []
+    for p in sorted(glob.glob(os.path.join(run_dir, "*", "logs", "log.txt"))):
+        txt = open(p, errors="ignore").read()
+        evals += [float(x)
+                  for x in re.findall(r'"Success_Rate":\s*([0-9.]+)', txt)]
+    return evals[-1] if evals else None
+
+
 def main(a):
     rows = []
     for run_dir in sorted(glob.glob(os.path.join(a.root, "*"))):
@@ -45,7 +56,10 @@ def main(a):
             print(f"  (no results yet for {name})")
             continue
         best = max(h[1] for h in hits)
-        final = hits[-1][1]
+        final = final_eval(run_dir)
+        if final is None:
+            # no log: use the highest-epoch (latest new-best) checkpoint
+            final = max(hits, key=lambda h: h[0])[1]
         rows.append({"condition": m.group("cond"), "seed": int(m.group("seed")),
                      "best_success": best, "final_success": final,
                      "n_evals": len(hits)})

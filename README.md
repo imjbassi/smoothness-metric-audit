@@ -73,8 +73,10 @@ python robomimic/scripts/download_datasets.py --tasks can \
     --dataset_types mh mg paired --hdf5_types low_dim
 
 # 2. score all demonstrations, write filter keys into the hdf5
-python scripts/score.py --hdf5 datasets/can/mg/low_dim_sparse_v141.hdf5 --keep 0.5
-python scripts/score.py --hdf5 datasets/can/mh/low_dim_v141.hdf5 --keep 0.5
+python scripts/score.py --hdf5 datasets/can/mg/low_dim_sparse_v141.hdf5 --keep 0.5 \
+    --out results/scores_mg.csv
+python scripts/score.py --hdf5 datasets/can/mh/low_dim_v141.hdf5 --keep 0.5 \
+    --out results/scores_mh.csv
 
 # 3. detection analysis
 python scripts/skill.py results/scores_mh.csv datasets/can/mh/low_dim_v141.hdf5

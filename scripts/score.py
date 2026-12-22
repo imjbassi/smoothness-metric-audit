@@ -3,6 +3,7 @@ and write filter keys for the downstream training runs.
 
 Usage:
     python score.py --hdf5 datasets/can/paired/low_dim_v141.hdf5 --keep 0.5
+    python score.py --hdf5 ... --keep 0.5 --out results/scores_mh.csv
 """
 import argparse, json
 import h5py, numpy as np, pandas as pd
@@ -32,19 +33,24 @@ def main(a):
             rows.append(row)
 
     df = pd.DataFrame(rows)
-    df.to_csv("scores.csv", index=False)
+    df.to_csv(a.out, index=False)
 
     print(f"\n{len(df)} demos, {int(df.success.sum())} successful "
           f"({df.success.mean():.1%})\n")
     print("AUROC (label=success, score negated so higher score = predicted clean)")
     print("0.50 = chance. Below 0.50 = INVERTED.\n")
+    # AUROC is undefined when every demo has the same label (e.g. can/mh)
+    one_class = df.success.nunique() < 2
+    if one_class:
+        print("  (only one success class in this file: AUROC is undefined)\n")
     for n in ALL:
-        auc = roc_auc_score(df.success, -df[n])
+        auc = float("nan") if one_class else roc_auc_score(df.success, -df[n])
         # correlation with episode length: the confound to rule out
         rho = np.corrcoef(df[n], df["T"])[0, 1]
         print(f"  {n:10s} AUROC {auc:.3f}   corr(score, len) {rho:+.2f}")
+    auc_len = float("nan") if one_class else roc_auc_score(df.success, -df["T"])
     print(f"\n  {'length':10s} AUROC "
-          f"{roc_auc_score(df.success, -df['T']):.3f}   <- baseline: episode length alone")
+          f"{auc_len:.3f}   <- baseline: episode length alone")
 
     # filter keys
     n_keep = int(a.keep * len(df))
@@ -70,4 +76,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--hdf5", required=True)
     p.add_argument("--keep", type=float, default=0.5)
+    p.add_argument("--out", default="scores.csv",
+                   help="where to write the per-demo scores CSV")
     main(p.parse_args())
