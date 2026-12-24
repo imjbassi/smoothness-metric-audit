@@ -61,16 +61,18 @@ diffusers 0.11.1. The later runs in `results/train_results_v2.csv` used Python
 3.10 and torch 2.14.1.
 
 The commands below use robomimic's v1.4.1 data files (`*_v141.hdf5`). The
-download script in robomimic 0.5.0 fetches the v1.5 files instead; the v1.4.1
-files are linked in the
+download script in robomimic 0.5.0 fetches the v1.5 files instead, so step 1 uses
+the direct links from the
 [robomimic v0.3 docs](https://robomimic.github.io/docs/v0.3/datasets/robomimic_v0.1.html).
 
 ## Reproducing
 
 ```bash
 # 1. data
-python robomimic/scripts/download_datasets.py --tasks can \
-    --dataset_types mh mg paired --hdf5_types low_dim
+for f in mh/low_dim_v141 mg/low_dim_sparse_v141 paired/low_dim_v141; do
+    curl -fL --create-dirs -o datasets/can/$f.hdf5 \
+        http://downloads.cs.stanford.edu/downloads/rt_benchmark/can/$f.hdf5
+done
 
 # 2. score all demonstrations, write filter keys into the hdf5
 python scripts/score.py --hdf5 datasets/can/mg/low_dim_sparse_v141.hdf5 --keep 0.5 \
