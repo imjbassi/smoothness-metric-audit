@@ -94,8 +94,11 @@ def bezier_envelope(x, K0=10, M_ref=20):
     return best
 
 
-def ted(pos, quat, grip, w_ori=0.25, r=0.2):
-    """Trajectory-Envelope Distance. Higher = less smooth = worse.
+def ted_rotvec(pos, quat, grip, w_ori=0.25, r=0.2):
+    """TED as released before December 2026. WRONG for orientation: it treats
+    the rotation vector as three ordinary numbers, and that vector flips sign
+    when the rotation angle passes pi, so a gripper pointing down registers
+    large jumps that never happened. Kept only to reproduce the old numbers.
 
     Already length-normalized by |P| (the DTW path length), but |P| grows
     with T, so ted_norm below is a stricter control.
@@ -116,6 +119,81 @@ def ted(pos, quat, grip, w_ori=0.25, r=0.2):
         stacked = np.vstack(parts)
         env[s:e] = stacked[: len(seg)]
     dist, path = fastdtw(z, env, dist=lambda a, b: np.linalg.norm(a - b))
+    return float(dist / len(path))
+
+
+def _region_splits(s, e, r):
+    """Dense start, sparse middle, dense end of one contact segment."""
+    n = e - s
+    if n < 4:
+        return [(s, e, False)]
+    m = max(2, int(r * n))
+    out = [(s, s + m, True)]
+    if n > 2 * m:
+        out.append((s + m, e - m, True))
+    out.append((e - m, e, True))
+    return out
+
+
+def _smooth_rotations(quat, segs, lo=-2, hi=1, iters=5):
+    """Sliding-window (w = 4) Karcher mean of the rotations, computed inside
+    each contact segment so the window never crosses a contact."""
+    T = len(quat)
+    sid = np.empty(T, int)
+    for i, (s, e) in enumerate(segs):
+        sid[s:e] = i
+    R0 = R.from_quat(quat)
+    mean, base = R0, np.arange(T)
+    for _ in range(iters):
+        acc, cnt = np.zeros((T, 3)), np.zeros(T)
+        for o in range(lo, hi + 1):
+            j = base + o
+            jc = np.clip(j, 0, T - 1)
+            ok = (j >= 0) & (j < T) & (sid[jc] == sid)
+            v = (mean.inv() * R0[jc]).as_rotvec()
+            acc[ok] += v[ok]
+            cnt[ok] += 1
+        mean = mean * R.from_rotvec(acc / cnt[:, None])
+    return mean.as_quat()
+
+
+def ted(pos, quat, grip, w_ori=0.25, r=0.2, thresh=None):
+    """Trajectory-Envelope Distance. Higher = less smooth = worse.
+
+    Orientation follows the text of the rinse appendix: the envelope is a
+    sliding-window Karcher mean, and the DTW cost uses the geodesic angle
+    between rotations, so q and -q are the same rotation and there is no
+    jump at an angle of pi. Positions keep the Bezier envelope.
+
+    thresh: gripper width (m) below which the gripper counts as closed. The
+    paper does not say how contact is detected; None is the midpoint of the
+    width range of the episode. scripts/ted_checks.py shows how much it matters.
+    """
+    segs = contact_segments(grip, thresh)
+    env = np.zeros_like(pos)
+    for s, e in segs:
+        for a, b, fit in _region_splits(s, e, r):
+            env[a:b] = bezier_envelope(pos[a:b]) if fit else pos[a:b]
+    q = quat / np.linalg.norm(quat, axis=1, keepdims=True)
+
+    # The two quaternion sequences are made sign-continuous and aligned so
+    # that fastdtw's coarsening step, which averages neighbours, is valid.
+    q = q.copy()
+    for t in range(1, len(q)):
+        if q[t] @ q[t - 1] < 0:
+            q[t] = -q[t]
+    qs = _smooth_rotations(quat, segs)
+    sign = np.sign(np.sum(qs * q, axis=1, keepdims=True))
+    sign[sign == 0] = 1
+    qs = qs * sign
+
+    def cost(a, b):
+        den = np.sqrt((a[3:] @ a[3:]) * (b[3:] @ b[3:]))
+        c = min(abs(a[3:] @ b[3:]) / den, 1.0) if den > 1e-12 else 0.0
+        d = a[:3] - b[:3]
+        return np.sqrt(d @ d + (w_ori * 2 * np.arccos(c)) ** 2)
+
+    dist, path = fastdtw(np.hstack([pos, q]), np.hstack([env, qs]), dist=cost)
     return float(dist / len(path))
 
 

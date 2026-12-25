@@ -1,0 +1,36 @@
+
+can/mg: AUROC vs success, within checkpoint, successes in kept half
+  rotvec (released)  0.376  0.484  282
+  corrected          0.464  0.548  378
+  positions only     0.462  0.560  366
+  width < 0.04 m     0.143  0.242  56
+  width < 0.05 m     0.478  0.530  382
+  width < 0.06 m     0.606  0.675  480
+  width < 0.07 m     0.560  0.629  433
+
+lift/mg: AUROC vs success, within checkpoint, successes in kept half
+  rotvec (released)  0.669  0.691  191
+  corrected          0.388  0.425  90
+  positions only     0.359  0.373  78
+  width < 0.04 m     0.239  0.418  44
+  width < 0.05 m     0.485  0.524  117
+  width < 0.06 m     0.422  0.414  100
+  width < 0.07 m     0.311  0.235  45
+
+can/mh: better vs worse, full set, T in (140, 175), corr with T (all)
+  rotvec (released)  0.558  0.359  +0.14
+  corrected          0.848  0.545  +0.69
+  positions only     0.863  0.407  +0.69
+  width < 0.04 m     0.678  0.680  +0.29
+  width < 0.05 m     0.802  0.628  +0.51
+  width < 0.06 m     0.804  0.545  +0.53
+  width < 0.07 m     0.807  0.545  +0.50
+
+square/mh: better vs worse, full set, T in (200, 240), corr with T (all)
+  rotvec (released)  0.663  0.557  +0.22
+  corrected          0.947  0.905  +0.64
+  positions only     0.953  0.932  +0.65
+  width < 0.04 m     0.929  0.896  +0.53
+  width < 0.05 m     0.930  0.910  +0.53
+  width < 0.06 m     0.943  0.896  +0.62
+  width < 0.07 m     0.931  0.900  +0.60

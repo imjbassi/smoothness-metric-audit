@@ -4,8 +4,8 @@ band T in [130, 190]
 T range in band: 130 to 190
 
 better vs worse (>0.50 = ranks skill correctly), 95% bootstrap CI
-  ted            0.631  [0.468, 0.779]
-  ted_norm       0.585  [0.436, 0.730]
+  ted            0.684  [0.506, 0.861]
+  ted_norm       0.612  [0.446, 0.770]
   sal            0.759  [0.628, 0.875]
   sal_norm       0.603  [0.446, 0.755]
   jerk           0.906  [0.832, 0.965]
@@ -16,8 +16,8 @@ better vs worse (>0.50 = ranks skill correctly), 95% bootstrap CI
 mean score by tier (within band)
           ted  ted_norm      sal  ...  path_len  path_len_norm         T
 skill                             ...                                   
-0      0.0980    0.0006  58.2820  ...    1.2403         0.0073  169.3750
-1      0.0794    0.0005  50.6017  ...    1.2042         0.0077  158.7347
-2      0.0788    0.0005  50.0106  ...    1.1431         0.0076  153.3103
+0      0.0060       0.0  58.2820  ...    1.2403         0.0073  169.3750
+1      0.0059       0.0  50.6017  ...    1.2042         0.0077  158.7347
+2      0.0050       0.0  50.0106  ...    1.1431         0.0076  153.3103
 
 [3 rows x 8 columns]

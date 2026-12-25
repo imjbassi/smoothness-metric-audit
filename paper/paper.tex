@@ -41,24 +41,30 @@ against 0.97 and 0.96. Second, on the two fixed-horizon machine-generated
 splits, where length carries no information, \rinse{}'s SAL is weak against
 task success (0.454 on can/mg, 0.643 on lift/mg) while standard SPARC and
 raw mean jerk are strong (SPARC 0.871 and 0.891, jerk 0.706 and 0.870). TED
-is below chance on can/mg (0.376) but above it on lift/mg (0.669), and
-within individual can/mg policy checkpoints it is at chance (0.484), so its
-inversion reflects which checkpoints it favors. Third, training GMM
-behavior-cloning policies on can/mg (10 seeds per condition), curating by
-TED costs a third of downstream success relative to a random subset of the
-same size (0.240 vs.\ 0.360, $p{=}0.0001$; $0.001$ after Bonferroni
-correction); the TED pool contains the fewest successes of any pool and the
-most rollouts from checkpoints that never succeed. Against training on the
-full pool (0.406), every metric we trained on is worse after correction,
-TED by 0.166, while a pool curated by standard SPARC is better (0.480).
+is near chance on can/mg (0.464, checkpoint-level interval [0.369, 0.557])
+and below chance on lift/mg (0.388), and both values depend on a contact
+rule that the \rinse{} paper leaves open. Against operator skill TED also follows
+episode length (0.848 on can/mh, 0.947 on square/mh), but on Square it keeps
+its signal once duration is matched (0.905 [0.778, 1.000]) and on Can it does
+not (0.545 [0.280, 0.811]). Third, training GMM
+behavior-cloning policies on can/mg (10 seeds per condition), no metric of
+the four we first tested is distinguishable from a random subset of the same
+size after correction, and TED in particular matches it (0.366 vs.\ 0.360,
+$p{=}0.83$). Against training on the full pool (0.406), SAL, jerk, and path
+length are worse after correction and TED is not distinguishable, while a
+pool curated by standard SPARC is better (0.480).
 On can/mh, curating by SAL beats a random half (0.854 vs.\ 0.650) but
-does no better than keeping the shortest episodes (0.878). One result from an
-earlier version of this paper does not hold as stated: jerk's high AUROC
+does no better than keeping the shortest episodes (0.878).
+\textbf{Correction:} version 1 of this paper reported that TED is inverted
+on can/mg (0.376) and that curating by it costs a third of downstream
+success. Both came from an error in our implementation of TED's orientation
+term and are withdrawn (Section~\ref{sec:correction}). A second earlier
+result does not hold as stated: jerk's high AUROC
 inside the duration-matched bands (0.896 on both tasks) comes from a single
 pair of operators, and across the four better/worse operator pairs it ranges
 (on the full sample) from 0.28 to 0.97 on Can and from 0.01 to 0.99 on
 Square. A five-seed
-diffusion-policy replication is reported as provisional. The claims concern
+diffusion-policy grid is reported as provisional. The claims concern
 \rinse{}'s two formulas on three robomimic tasks, not smoothness metrics as
 a class.
 \end{abstract}
@@ -117,8 +123,7 @@ and Lift). The downstream-training results cover Can only, under two policy
 configurations: a GMM behavior-cloning policy, run on can/mg for all four
 metrics, standard SPARC, and the full pool, and on can/mh for SAL and
 episode length, all at ten seeds; and a diffusion policy, run on can/mg for
-two of the four metrics at five seeds. The downstream claims we make about TED are therefore established
-under behavior cloning only, and the diffusion results are provisional. We
+one of the four metrics (jerk) at five seeds, which we treat as provisional. We
 make no claim about other tasks, about human teleoperation failures, about
 smoothness metrics other than the ones named, or about other policy
 configurations, and Section~\ref{sec:limitations} states what each
@@ -132,15 +137,20 @@ under normalization and duration matching. Much of that dependence comes
 from \rinse{}'s formula, which omits the normalization and frequency cap of
 the standard SPARC definition~\citep{sparc}. Against task success on
 fixed-length data, \rinse{}'s SAL is weak on both machine-generated splits,
-where standard SPARC and jerk are strong; TED is below chance on Can and
-above it on Lift. Curating can/mg by TED produces a behavior-cloning policy
-substantially worse than random subsampling of the same size, a result that
-survives correction for multiple comparisons; the other metrics are not
-distinguishable from random subsets after correction. Against training on
-the full pool, all four metrics produce worse policies, while a pool
+where standard SPARC and jerk are strong; TED is near chance on Can and
+below it on Lift. TED's relation to operator skill is mostly episode length
+on Can, but not on Square, where it separates the tiers at matched duration
+and within every pair of operators. Under behavior cloning on can/mg, none
+of the four metrics is distinguishable from random subsampling of the same
+size after correction. Against training on the full pool, SAL, jerk, and
+path length produce worse policies, TED is not distinguishable, and a pool
 curated by standard SPARC produces a better one. On can/mh, where every
 demonstration succeeds, curating by \rinse{}'s SAL improves on random
-selection, but keeping the shortest episodes does at least as well. We withdraw one earlier claim, that
+selection, but keeping the shortest episodes does at least as well.
+
+We withdraw two earlier claims. The first is that TED is inverted against
+task success and harmful as a filter: it was produced by an error in our
+implementation, described in Section~\ref{sec:correction}. The second is that
 raw jerk becomes the strongest skill detector once duration is controlled:
 that result is produced by a single pair of operators
 (Section~\ref{sec:operators}).
@@ -261,9 +271,11 @@ same route scores the same as a fast one, but an operator who takes longer
 usually also travels further, and its correlation with $T$ is $+0.90$ on
 square/mh (and $+0.86$ on the secondary can/paired split). Jerk and TED are averages per
 timestep (TED per step of the time alignment) and do not accumulate with
-$T$. TED's correlation with $T$ on can/mh is $+0.14$. Slowing the same
-motion down lowers every acceleration along it, so jerk, if anything,
-favors slower execution of the same path.
+$T$ by construction. In the data TED is still correlated with $T$, at
+$+0.69$ on can/mh and $+0.64$ on square/mh: longer demonstrations contain
+more motion that the envelope cannot follow. Slowing the same motion down
+lowers every acceleration along it, so jerk, if anything, favors slower
+execution of the same path.
 
 Figure~\ref{fig:primer} shows the two behaviors that the rest of the paper
 turns on, using three synthetic speed profiles scored with our own
@@ -273,10 +285,7 @@ the three, by a wider margin than it charges the committed correction in
 (c). SAL rewards shortness. TED rates the correction in (c) as the worst of
 the three and the slow copy in (b) as the best. TED penalizes committed
 motion. On real data, the first behavior appears as SAL tracking episode
-length almost exactly (Section~\ref{sec:detection}), and the second as TED
-rating the low-deviation hovering of failed can/mg demonstrations as
-cleaner than the committed contact-phase motion of successful ones
-(Section~\ref{sec:discussion}).
+length almost exactly (Section~\ref{sec:detection}).
 
 \subsection{Formal definitions, datasets, and statistics}
 \label{sec:formal}
@@ -295,16 +304,20 @@ so that the arc length does not grow with the number of spectral bins.
 10\,Hz, which is the Nyquist frequency at this control rate; amplitude
 threshold 0.05; zero-padding level 4), reported alongside \rinse{}'s SAL
 wherever the distinction matters. \emph{TED}: contact-aware trajectory-envelope
-distance, reimplemented from the \rinse{} appendix: the 6-D pose trajectory
-(position plus rotation vector, orientation weight $w_{\mathrm{ori}} =
-0.25$) is partitioned at gripper open/close transitions, each segment is fit
-with a greedy B\'ezier envelope, and the score is the length-normalized DTW
-distance between trajectory and envelope. \emph{Jerk}: mean third-difference
+distance, reimplemented from the \rinse{} appendix. The pose trajectory is
+partitioned at gripper open/close transitions, which we detect at the
+midpoint of the episode's gripper-width range because the appendix does not
+specify a rule. Within each segment, positions are fit with a greedy
+B\'ezier envelope and orientations are smoothed by a sliding-window Karcher
+mean (four samples). The score is the length-normalized DTW distance between
+trajectory and envelope, with a cost that combines the position difference
+and the geodesic angle between rotations (orientation weight
+$w_{\mathrm{ori}} = 0.25$). \emph{Jerk}: mean third-difference
 magnitude of end-effector position. \emph{Path length}: total end-effector
 arc length. Where indicated we also report per-timestep normalizations
 (score divided by $T{-}1$). Our TED is a reimplementation from the paper, not
 the authors' code; Section~\ref{sec:limitations} discusses the resulting
-caveat and the sanity check we ran.
+caveat, and Section~\ref{sec:correction} the error that version 1 contained.
 
 \textbf{Datasets.} All data is public robomimic~\citep{robomimic} low-dim.
 \emph{can/mh}: 300 successful demonstrations from six human operators
@@ -333,7 +346,7 @@ other scores, and recomputed SAL and jerk agree to rounding error.
 intervals (2000 resamples). Downstream comparisons use difference-of-means
 bootstrap CIs (20{,}000 resamples) and Welch two-sample tests, with
 Bonferroni correction applied within each architecture's grid (8 BC tests,
-4 diffusion tests; pooling all 12 changes no conclusion); we mark which
+2 diffusion tests; pooling all 10 changes no conclusion); we mark which
 results survive correction and which do not. The band CIs in
 Tables~\ref{tab:bands} and~\ref{tab:square} come from our original band
 analysis; the reanalysis scripts that produce the operator-level and
@@ -344,6 +357,83 @@ test. For skill we report better-vs-worse AUROC; for
 success we report AUROC against the binary success label with scores negated
 so that AUROC $>$ 0.5 means the metric ranks clean/successful demonstrations
 higher, and AUROC $<$ 0.5 means the metric is \emph{inverted}.
+
+\subsection{Correction to version 1: the orientation term of TED}
+\label{sec:correction}
+
+Version 1 represented orientation as a rotation vector and treated its three
+components as ordinary coordinates, both when fitting the envelope and in the
+DTW cost. A rotation vector is discontinuous where the rotation angle passes
+$\pi$: the axis flips sign, and the vector jumps by about $2\pi$ although the
+gripper barely moves. In these datasets the gripper points roughly downward,
+which keeps the rotation angle near $\pi$, and it crosses that value often. On can/mg, 3447 of
+the 3900 rollouts contain at least one such jump; at the jumps the true
+rotation between consecutive frames has a median of $3^\circ$. TED counted
+each jump as a large deviation from the envelope, so the score was dominated
+by how often the representation wrapped and not by how the robot moved.
+
+The corrected score follows the text of the appendix: rotations are smoothed
+and compared as rotations, so the two representations of one orientation are
+at distance zero. All TED results in this version use it, and the TED
+training condition was rerun with ten seeds on the demonstrations it selects.
+Table~\ref{tab:correction} lists what changed. No other metric uses
+orientation, and no other result is affected.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+quantity & version 1 & corrected \\
+\midrule
+can/mg AUROC vs.\ success & 0.376 & 0.464 \\
+\quad within checkpoint & 0.484 & 0.548 \\
+lift/mg AUROC vs.\ success & 0.669 & 0.388 \\
+can/mh skill AUROC, full / tightest band & 0.558 / 0.359 & 0.848 / 0.545 \\
+square/mh skill AUROC, full / tightest band & 0.663 / 0.557 & 0.947 / 0.905 \\
+correlation with $T$, can/mh / square/mh & $+0.14$ / $+0.22$ & $+0.69$ / $+0.64$ \\
+\midrule
+successes among the 1950 kept can/mg rollouts & 282 & 378 \\
+GMM-BC success after curating can/mg & 0.240 & 0.366 \\
+\bottomrule
+\end{tabular}
+\caption{What the correction to TED's orientation term changes. The two
+can/mg selections share 1237 of 1950 demonstrations.}
+\label{tab:correction}
+\end{table}
+
+\textbf{A choice that remains open.} The appendix does not say how gripper
+contact is detected, and the result on can/mg depends on it
+(Table~\ref{tab:contact}). Replacing our episode-midpoint rule with a fixed
+gripper width moves TED's can/mg AUROC anywhere between 0.143 and 0.606,
+and lift/mg between 0.239 and 0.485. Only one of the five rules puts can/mg
+clearly above 0.6, and none puts lift/mg above chance. TED numbers on
+these two splits should be read as properties of the metric together with
+its contact rule. The skill results on Square are much less sensitive
+(0.929--0.947 on the full sample and 0.896--0.910 in the tightest band).
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+contact rule & can/mg & lift/mg & can/mh (band) & square/mh (band) \\
+\midrule
+episode midpoint (used here) & 0.464 & 0.388 & 0.848 (0.545) & 0.947 (0.905) \\
+width $<$ 0.04\,m & 0.143 & 0.239 & 0.678 (0.680) & 0.929 (0.896) \\
+width $<$ 0.05\,m & 0.478 & 0.485 & 0.802 (0.628) & 0.930 (0.910) \\
+width $<$ 0.06\,m & 0.606 & 0.422 & 0.804 (0.545) & 0.943 (0.896) \\
+width $<$ 0.07\,m & 0.560 & 0.311 & 0.807 (0.545) & 0.931 (0.900) \\
+\midrule
+midpoint, positions only & 0.462 & 0.359 & 0.863 (0.407) & 0.953 (0.932) \\
+\bottomrule
+\end{tabular}
+\caption{Corrected TED under different contact rules, and with orientation
+left out. Success AUROC on the machine-generated splits; better-vs-worse
+AUROC on the human splits, with the tightest duration band in parentheses
+(\texttt{scripts/ted\_checks.py}).}
+\label{tab:contact}
+\end{table}
 
 \section{Detection Results}
 \label{sec:detection}
@@ -357,20 +447,17 @@ increasing tightness (shaded: 95\% bootstrap CI). SAL (red) tracks the
 episode-length baseline (gray, dashed) almost exactly and falls from 0.952
 to 0.628 as the band tightens; raw jerk (blue) moves the opposite way,
 0.584 to 0.896; standard SPARC (orange) starts lower (0.764) and is at
-chance in the tightest band (0.506); TED (green) is near chance in most
-bands, clears it only in the widest band (0.653), and falls to 0.359 in the
-tightest, with a CI that spans chance. In that band episode length itself is at
+chance in the tightest band (0.506); TED (green) also falls as the band
+tightens (0.848 to 0.545, with a CI that spans chance). In that band episode length itself is at
 chance (0.485), confirming the control. (b) On can/mg every episode is
 exactly 150 steps, so length carries no information by construction;
 against the task-success label, SPARC (0.871) and jerk (0.706) retain
-signal, SAL is at chance (0.454), and TED is below chance (0.376); error
+signal, and SAL (0.454) and TED (0.464) are near chance; error
 bars are 95\% checkpoint-cluster bootstrap CIs. (c) lift/mg, also 150
-steps: SPARC and jerk are strong, SAL and TED weak but above chance, path
-length below it; error bars are iid bootstrap CIs (five checkpoints are
-too few to cluster). Two caveats established later:
-jerk's rise in (a) reflects a single pair of operators
-(Section~\ref{sec:operators}), and TED in (b) is at chance within individual
-checkpoints (Section~\ref{sec:mg}).}
+steps: SPARC and jerk are strong, SAL is weak but above chance, and path
+length and TED are below it; error bars are iid bootstrap CIs (five checkpoints are
+too few to cluster). A caveat established later: jerk's rise in (a) reflects
+a single pair of operators (Section~\ref{sec:operators}).}
 \label{fig:main}
 \end{figure}
 
@@ -398,11 +485,11 @@ SAL's side of this pattern is part of our claim: Section~\ref{sec:operators}
 shows that it is robust to operator composition, whereas jerk's rise is
 produced by which operators each band retains.
 
-TED is near chance in most bands (0.558 full-sample); its one interval that
-excludes chance is 0.653 [0.522, 0.776] in the widest band, and in the
-tightest band it falls to 0.359 with an interval that spans chance. TED
-does \emph{not} have the length pathology (correlation $+0.14$ with $T$);
-it simply carries little skill signal on this data.
+TED behaves on this task much as SAL does. Its full-sample AUROC is 0.848
+[0.792, 0.899], its correlation with $T$ is $+0.69$, and it weakens at every
+step as the band tightens (0.848, 0.698, 0.684, 0.545), to an interval that
+spans chance [0.280, 0.811]. On Can, most of what TED knows about skill is
+duration. Section~\ref{sec:square} shows that this is not so on Square.
 
 We caution that the tightest band retains only 7 worse-operator
 demonstrations and its intervals are wide; the claim about SAL rests on its
@@ -422,7 +509,7 @@ Table~\ref{tab:bands}.
 \midrule
 SAL       & 0.952 [.922,.975] & 0.793 [.690,.881] & 0.759 [.628,.875] & 0.628 [.378,.856] \\
 SAL$/(T{-}1)$ & 0.582 [.497,.662] & 0.600 [.479,.715] & 0.603 [.446,.755] & 0.658 [.342,.923] \\
-TED       & 0.558 [.480,.636] & 0.653 [.522,.776] & 0.631 [.468,.779] & 0.359 [.147,.583] \\
+TED       & 0.848 [.792,.899] & 0.698 [.552,.825] & 0.684 [.506,.861] & 0.545 [.280,.811] \\
 jerk      & 0.584 [.505,.665] & 0.862 [.783,.928] & 0.906 [.832,.965] & 0.896 [.783,.980] \\
 path len. & 0.783 [.718,.842] & 0.590 [.449,.730] & 0.624 [.461,.781] & 0.429 [.215,.645] \\
 \midrule
@@ -445,37 +532,36 @@ proxies rather than duration-free measures of smoothness.}
 The can/mg split fixes every episode at 150 steps, so no metric can exploit
 duration. Against the success label (716 of 3900 successful), jerk achieves
 0.706 [0.689, 0.724], SAL 0.454 [0.432, 0.477], path length 0.421 [0.402,
-0.440], and TED 0.376 [0.355, 0.396] (Figure~\ref{fig:main}b). Those
+0.440], and TED 0.464 [0.438, 0.488] (Figure~\ref{fig:main}b). Those
 intervals resample rollouts. The split is 13 checkpoints of 300 rollouts
 whose success rate rises from 0\% to 68\%, so rollouts are not independent;
 resampling whole checkpoints gives jerk [0.573, 0.832], SAL [0.392, 0.527],
-path length [0.284, 0.563], and TED [0.300, 0.447]. The length baseline is exactly 0.500, as it must
+path length [0.284, 0.563], and TED [0.369, 0.557]. The length baseline is exactly 0.500, as it must
 be. Per-timestep normalization leaves every AUROC unchanged, as expected
 under a constant divisor, which we report as a consistency check.
 
-Both of \rinse{}'s metrics are at or below chance on this split. Three
-qualifications change how that should be read.
+Neither of \rinse{}'s metrics carries usable signal on this split: both are
+slightly below 0.5 when rollouts are resampled, and both intervals include
+0.5 when checkpoints are. Three qualifications change how that should be
+read.
 
 First, the comparison is confounded with checkpoint. The first six
 checkpoints contain no successes at all, so a metric can score well or badly
 against success simply through how it rates early-training rollouts.
 Restricting to the six checkpoints with at least 20 rollouts of each
 outcome, and weighting each by its number of success/failure pairs, the
-within-checkpoint AUROCs are jerk 0.823, SAL 0.526, path length 0.490, and
-TED 0.484. Among rollouts of the same policy TED is at chance. Its pooled
-inversion arises because it gives its best scores to the second checkpoint
-(mean 0.020, against 0.049--0.095 for the others), which never succeeds.
-Filtering by TED does preferentially retain failed demonstrations in this
-pool, but it does so through checkpoint identity, not through a
-within-policy preference for failures. Jerk's signal, by contrast, is
-stronger within checkpoints than pooled.
+within-checkpoint AUROCs are jerk 0.823, TED 0.548, SAL 0.526, and path
+length 0.490. Among rollouts of the same policy, TED and SAL are close to
+chance. Jerk's signal, by contrast, is stronger within checkpoints than
+pooled.
 
 Second, SAL's weakness is specific to \rinse{}'s formula. Standard SPARC
 reaches 0.871 on the same rollouts ([0.858, 0.882] resampling rollouts,
 [0.820, 0.908] resampling checkpoints) and 0.854 within checkpoints.
 
-Third, TED's result does not replicate on the second machine-generated
-split, which we turn to next.
+Third, TED's value here depends on the contact rule
+(Table~\ref{tab:contact}), and on the second machine-generated split, which
+we turn to next, it is below chance.
 
 \subsection{A second success-label task: lift/mg}
 \label{sec:lift}
@@ -484,30 +570,31 @@ robomimic's other machine-generated split has the same construction: 1500
 rollouts from five SAC checkpoints, each exactly 150 steps, of which 243
 (16.2\%) end in success. Only the last two checkpoints contain successes
 (17\% and 64\%). Against the success label, standard SPARC reaches 0.891
-[0.861, 0.919], jerk 0.870 [0.843, 0.894], TED 0.669 [0.639, 0.700],
-\rinse{}'s SAL 0.643 [0.607, 0.679], and path length 0.431 [0.401, 0.462].
+[0.861, 0.919], jerk 0.870 [0.843, 0.894], \rinse{}'s SAL 0.643 [0.607,
+0.679], path length 0.431 [0.401, 0.462], and TED 0.388 [0.351, 0.424].
 Within the two checkpoints that have successes, the AUROCs are SPARC 0.739
-and 0.863, jerk 0.806 and 0.862, TED 0.612 and 0.740, SAL 0.537 and 0.691,
-and path length 0.245 and 0.597. Scoring success as any rewarded step (316
+and 0.863, jerk 0.806 and 0.862, SAL 0.537 and 0.691, path length 0.245 and
+0.597, and TED 0.320 and 0.491. Scoring success as any rewarded step (316
 rollouts) instead of the final step changes no ordering. With five
 checkpoints a checkpoint-level bootstrap is uninformative and we do not
 report one.
 
-Two things carry over from Can and one does not. Jerk and standard SPARC
+Two things carry over from Can. Jerk and standard SPARC
 separate successes from failures on both tasks, pooled and within
 checkpoint, and \rinse{}'s SAL is the weaker of the two spectral measures on
-both. TED is not inverted on Lift. The statement that TED cannot tell
-failures from successes therefore holds for can/mg and not for
-machine-generated data in general. We have not run downstream training on
+both. TED does not separate successes from failures on either split: it is
+near chance on Can and prefers failures on Lift, where it is below 0.5 under
+every contact rule we tried. We have not run downstream training on
 Lift.
 
 \subsection{Secondary setting: can/paired}
 
 On the matched-pair dataset every metric is inverted against success (TED
-0.331, SAL 0.398, jerk 0.368, path length 0.029), but the setting is
+0.018, SAL 0.398, jerk 0.368, path length 0.029), but the setting is
 confounded in the opposite direction: successful demonstrations are
 systematically \emph{longer} (length-alone AUROC 0.194), and path length's
-$+0.86$ correlation with $T$ makes it a pure length detector here. We
+$+0.86$ correlation with $T$ makes it largely a length detector here (TED's
+is $+0.75$). We
 report can/paired for completeness and treat can/mg as the primary
 success-label evidence.
 
@@ -538,11 +625,20 @@ same bands (0.431, 0.570, 0.782, 0.896) and reaches the same 0.896 it
 reaches in Can's tightest band, but as on Can that value depends on which
 operators the band retains (Section~\ref{sec:operators}).
 
-Two differences from Can are worth stating. First, jerk is \emph{inverted}
+\textbf{TED keeps its signal on Square.} TED's full-sample AUROC is 0.947
+[0.913, 0.973], with a correlation with $T$ of $+0.64$. Unlike SAL it does
+not fall with the length baseline: across the bands it is 0.947, 0.933,
+0.902, and 0.905, and in the tightest band its interval [0.778, 1.000]
+excludes chance while length is at 0.407. It is the one case in this study
+where a \rinse{} metric separates operator tiers beyond duration. It is also
+one task of two, and leaving orientation out changes little (0.932 in the
+tightest band), so the signal is in the position envelope.
+
+Three differences from Can are worth stating. The first is TED, above. Second, jerk is \emph{inverted}
 on Square before any control is applied (0.431), where on Can it was weakly
 positive (0.584); the uncontrolled ranking of metrics is therefore itself
 task-dependent, even though SAL's loss of its advantage under the control
-is not. Second, path
+is not. Third, path
 length remains strong in the controlled band on Square (0.887 [0.742,
 0.991]) where it collapsed on Can (0.429 [0.215, 0.645]). We do not claim
 jerk or path length is a good curation metric on the strength of these
@@ -561,7 +657,7 @@ bands rather than on any single cell.
 \midrule
 SAL       & 0.898 [.852,.936] & 0.759 [.658,.849] & 0.529 [.344,.702] & 0.480 [.250,.701] \\
 SAL$/(T{-}1)$ & 0.458 [.376,.536] & 0.485 [.372,.602] & 0.468 [.300,.653] & 0.520 [.280,.738] \\
-TED       & 0.663 [.584,.736] & 0.685 [.577,.788] & 0.599 [.427,.758] & 0.557 [.335,.785] \\
+TED       & 0.947 [.913,.973] & 0.933 [.883,.975] & 0.902 [.817,.974] & 0.905 [.778,1.000] \\
 jerk      & 0.431 [.349,.509] & 0.570 [.455,.687] & 0.782 [.618,.923] & 0.896 [.724,1.000] \\
 path len. & 0.931 [.893,.963] & 0.817 [.726,.895] & 0.796 [.654,.913] & 0.887 [.742,.991] \\
 \midrule
@@ -617,6 +713,13 @@ perfect depending on which two operators are compared.}
 length agree to within 0.06 in all eight operator pairs
 (Table~\ref{tab:operators}).
 
+\textbf{TED is consistent across operators, more so on Square.} In the order
+of Table~\ref{tab:operators}, TED's pairwise AUROCs are 0.893, 0.800, 0.885,
+and 0.812 on Can and 0.927, 0.971, 0.918, and 0.971 on Square. Square's
+tightest band is still mostly one pair (B2 vs.\ W1, 0.888), so the
+full-sample pairs are the better evidence that the Square result is not one
+person.
+
 \textbf{Jerk's rise is not.} Its AUROC ranges from 0.278 to 0.966 across
 operator pairs on Can and from 0.012 to 0.993 on Square, and the high value
 in each tightest band is the B2-vs-W1 pair: 0.974 in Can's band and 0.989 in
@@ -637,12 +740,14 @@ two metrics on essentially one operator pair.
 instead of a band, we fit a logistic regression of tier on $\log T$ and test
 whether adding each metric improves it. Jerk does on both tasks (likelihood
 ratio $\chi^2 = 22.6$ and $17.3$, $p < 0.0001$). SAL does marginally on Can
-($\chi^2 = 4.1$, $p = 0.04$) and not on Square ($p = 0.35$). TED does on
-neither ($p = 0.42$ and $0.12$). Path length does on Square only
+($\chi^2 = 4.1$, $p = 0.04$) and not on Square ($p = 0.35$). TED does
+marginally on Can ($\chi^2 = 3.9$, $p = 0.048$) and strongly on Square
+($\chi^2 = 46.9$, $p < 0.0001$). Path length does on Square only
 ($\chi^2 = 17.7$, $p < 0.0001$; Can $p = 0.48$). In greedy one-to-one
 matching of better to worse demonstrations within 5 steps of each other (21
 pairs on Can, 27 on Square), the better demonstration has lower jerk in 16
-of 21 and 20 of 27 pairs (sign test $p = 0.027$ and $0.019$) and lower SAL
+of 21 and 20 of 27 pairs (sign test $p = 0.027$ and $0.019$), lower TED in
+15 of 21 and 26 of 27 ($p = 0.078$ and $p < 0.0001$), and lower SAL
 in 12 of 21 and 11 of 27 ($p = 0.66$ and $0.44$). These analyses are not
 independent of the operator finding: 17 of the 21 Can pairs and 14 of the 27
 Square pairs are B2 with W1.
@@ -673,7 +778,8 @@ our tables label ``no curation''. That label is a misnomer kept for
 continuity with the released results: it is a size-matched random draw
 (sharing 979 demonstrations with the first), not the full
 3900-demonstration pool. Training on the full pool and on a pool curated by
-standard SPARC was added in this version (Section~\ref{sec:fullpool}). Ten
+standard SPARC was added in this version (Section~\ref{sec:fullpool}), and
+the TED condition was retrained with the corrected score. Ten
 seeds per condition. All filtered pools contain 1950 demonstrations except the
 oracle (716, the number of successes that exist); we therefore treat the
 oracle as a ceiling reference rather than a matched condition.
@@ -693,7 +799,7 @@ random 50\%             & 1950 & 0.360 $\pm$ 0.061 & [0.326, 0.398] \\
 SAL                     & 1950 & 0.332 $\pm$ 0.061 & [0.298, 0.370] \\
 jerk                    & 1950 & 0.332 $\pm$ 0.041 & [0.306, 0.354] \\
 path length             & 1950 & 0.310 $\pm$ 0.030 & [0.292, 0.328] \\
-TED                     & 1950 & 0.240 $\pm$ 0.045 & [0.212, 0.266] \\
+TED (corrected)         & 1950 & 0.366 $\pm$ 0.059 & [0.330, 0.400] \\
 \midrule
 full pool (all rollouts)  & 3900 & 0.406 $\pm$ 0.035 & [0.384, 0.426] \\
 standard SPARC          & 1950 & 0.480 $\pm$ 0.056 & [0.450, 0.514] \\
@@ -702,8 +808,8 @@ standard SPARC          & 1950 & 0.480 $\pm$ 0.056 & [0.450, 0.514] \\
 \caption{Downstream GMM-BC policy success on can/mg after filtering to a
 fixed 1950-demonstration pool by each metric, 10 seeds each. The oracle pool
 is smaller (716, the number of successes that exist) and is a ceiling
-reference, not a matched condition. The bottom two rows were trained for
-this version in a rebuilt environment that reproduces the original runs
+reference, not a matched condition. TED and the bottom two rows were trained
+for this version in a rebuilt environment that reproduces the original runs
 exactly (Section~\ref{sec:fullpool}). Pairwise tests against the baselines
 are in Tables~\ref{tab:tests} and~\ref{tab:fullpool}.}
 \label{tab:training}
@@ -718,7 +824,7 @@ are in Tables~\ref{tab:tests} and~\ref{tab:fullpool}.}
 \cmidrule(lr){2-3}\cmidrule(l){4-5}
 metric & $\Delta$ [95\% CI] & $p$ & $\Delta$ [95\% CI] & $p$ \\
 \midrule
-TED         & $-0.120$ [$-0.166$, $-0.076$] & $\mathbf{0.0001}$ & $-0.140$ [$-0.186$, $-0.096$] & $\mathbf{<0.0001}$ \\
+TED         & $+0.006$ [$-0.044$, $+0.054$] & 0.83 & $-0.014$ [$-0.066$, $+0.036$] & 0.61 \\
 path length & $-0.050$ [$-0.090$, $-0.012$] & 0.037 & $-0.070$ [$-0.112$, $-0.030$] & 0.0071 \\
 jerk        & $-0.028$ [$-0.072$, $+0.014$] & 0.25 & $-0.048$ [$-0.092$, $-0.006$] & 0.060 \\
 SAL         & $-0.028$ [$-0.080$, $+0.024$] & 0.32 & $-0.048$ [$-0.098$, $+0.002$] & 0.098 \\
@@ -726,9 +832,9 @@ SAL         & $-0.028$ [$-0.080$, $+0.024$] & 0.32 & $-0.048$ [$-0.098$, $+0.002
 \end{tabular}
 \caption{Difference in mean best success rate between each metric-curated
 condition and the two baselines, with 95\% bootstrap CIs on the difference
-(20{,}000 resamples) and Welch two-sample $p$-values. Bold marks the
-comparisons surviving Bonferroni correction across all eight tests
-($\alpha = 0.05/8 = 0.00625$). Only TED clears that bar (Bonferroni-adjusted $p = 0.001$ and $0.0002$). For reference,
+(20{,}000 resamples) and Welch two-sample $p$-values. None of the eight
+comparisons survives Bonferroni correction
+($\alpha = 0.05/8 = 0.00625$). For reference,
 random and no-curation are themselves indistinguishable
 ($\Delta = -0.020$, CI $[-0.072, +0.032]$).}
 \label{tab:tests}
@@ -736,34 +842,33 @@ random and no-curation are themselves indistinguishable
 
 Table~\ref{tab:training} answers the question Section~\ref{sec:detection}
 could only pose, and Table~\ref{tab:tests} reports the comparisons that
-matter. One result is unambiguous. Curating by TED costs roughly a third
-of downstream success relative to random selection of the same size
-($-0.120$, $p = 0.0001$) and relative to the second random draw ($-0.140$,
-$p < 0.0001$); both survive Bonferroni correction across the eight
-comparisons we report. Path length is directionally harmful with weaker
-support ($p = 0.037$ and $p = 0.0071$), clearing conventional significance
-but not correction. SAL and jerk sit below both baselines in the mean but
-are not statistically distinguishable from them ($p \geq 0.06$), and we
-report them as such rather than as evidence of harm.
+matter. No metric-curated condition is distinguishable from a random subset
+of the same size after correction. TED is level with both random draws
+($+0.006$, $p = 0.83$, and $-0.014$, $p = 0.61$); at ten seeds the first
+interval, $[-0.044, +0.054]$, rules out a large effect in either direction
+but not a small one. Path length is directionally harmful ($p = 0.037$ and
+$p = 0.0071$), clearing conventional significance but not correction. SAL
+and jerk sit below both baselines in the mean but are not statistically
+distinguishable from them ($p \geq 0.06$), and we report them as such rather
+than as evidence of harm.
 
-We emphasize this because an earlier version of this analysis, run with
-5 seeds rather than 10, appeared to show every metric-curated condition
-underperforming both baselines. That pattern did not survive the seed
-expansion for SAL and jerk. Since the argument of this paper is that
-under-powered evaluation produces confident claims in the wrong direction,
-we apply the same standard to our own results: the defensible claim is about
-TED, not about smoothness metrics as a class.
+Version 1 reported a different result for TED, a loss of a third of
+downstream success (0.240). That condition trained on the 1950
+demonstrations preferred by the erroneous score of
+Section~\ref{sec:correction}. The runs themselves are valid, and we keep them
+in Table~\ref{tab:pools} as a pool selected by a representation artifact,
+but they are not evidence about TED.
 
 What the grid does establish irrespective of any single comparison is that
 under this policy configuration none of the four metrics we trained on
 converts the signal that the oracle shows is present into a better policy.
 An oracle keeping only true successes reaches 0.892 [0.866, 0.922], roughly
-2.7$\times$ the best metric-curated condition, so the pool contains ample
+2.4$\times$ the best of the four, so the pool contains ample
 information about which demonstrations to keep; these four trajectory
 statistics do not find it. The two random draws are themselves indistinguishable
 ($\Delta = -0.020$, CI spanning zero), which bounds the variation between
 equally sized random pools. Every metric-curated condition has 1950
-demonstrations, so its deficit against a random draw reflects \emph{which}
+demonstrations, so any difference from a random draw reflects \emph{which}
 demonstrations it keeps; Section~\ref{sec:fullpool} compares the same
 conditions with the full pool.
 
@@ -780,7 +885,8 @@ random 50\%             & 344 & 17.6\% & 45.3\% & 0.360 & 0.116 \\
 SAL                     & 327 & 16.8\% & 48.1\% & 0.332 & --- \\
 jerk                    & 571 & 29.3\% & 41.6\% & 0.332 & 0.212 \\
 path length             & 305 & 15.6\% & 45.0\% & 0.310 & --- \\
-TED                     & 282 & 14.5\% & 59.4\% & 0.240 & 0.092 \\
+TED (corrected)         & 378 & 19.4\% & 49.5\% & 0.366 & --- \\
+rotation artifact (version 1) & 282 & 14.5\% & 59.4\% & 0.240 & 0.092 \\
 \midrule
 SPARC                   & 680 & 34.9\% & 37.4\% & 0.480 & --- \\
 full pool (3900)        & 716 & 18.4\% & 46.2\% & 0.406 & --- \\
@@ -789,16 +895,19 @@ full pool (3900)        & 716 & 18.4\% & 46.2\% & 0.406 & --- \\
 \caption{Composition of each training pool on can/mg: number and share of
 successful demonstrations, share drawn from the six checkpoints that never
 succeed, and mean best policy success under each configuration. All pools
-have 1950 demonstrations except the oracle (716) and the full pool (3900).}
+have 1950 demonstrations except the oracle (716) and the full pool (3900).
+The rotation-artifact pool is the one version 1 labeled TED.}
 \label{tab:pools}
 \end{table}
 
-Table~\ref{tab:pools} shows what each metric actually selected. For five of
-the six non-oracle pools, behavior-cloning success follows the number of
-successes in the pool, and that is the simplest account of TED's harm: its
-pool has the fewest successes and draws 59\% of its demonstrations from
-checkpoints that never succeed, including 285 of the 300 rollouts of the
-second checkpoint.
+Table~\ref{tab:pools} shows what each metric actually selected. Corrected TED
+keeps 378 successes where a random half holds about 350, and draws half its
+demonstrations from checkpoints that never succeed, close to the share in
+the full pool. It is, in composition as in outcome, close to a random draw.
+The pool selected by the rotation artifact is the instructive contrast: it
+has the fewest successes, takes 285 of the 300 rollouts of the second
+checkpoint, which never succeeds, and trains the worst policy in the table.
+The number of successes in a pool is a rough guide to how it trains.
 
 Jerk is the exception, and we do not have an explanation for it. Its pool
 contains 66\% more successes than a random one (571 against 344) and no
@@ -836,10 +945,10 @@ in both).
 \toprule
 condition & vs. & $\Delta$ [95\% CI] & $p$ & adjusted $p$ \\
 \midrule
-TED         & full pool & $-0.166$ [$-0.200$, $-0.132$] & $<10^{-7}$ & $\mathbf{<10^{-6}}$ \\
 path length & full pool & $-0.096$ [$-0.122$, $-0.068$] & $<10^{-5}$ & $\mathbf{<10^{-4}}$ \\
 jerk        & full pool & $-0.074$ [$-0.106$, $-0.042$] & 0.0005 & $\mathbf{0.004}$ \\
 SAL         & full pool & $-0.074$ [$-0.112$, $-0.032$] & 0.0047 & $\mathbf{0.042}$ \\
+TED         & full pool & $-0.040$ [$-0.080$, $+0.000$] & 0.086 & 0.77 \\
 \midrule
 SPARC       & random 50\% & $+0.120$ [$+0.072$, $+0.168$] & 0.0002 & $\mathbf{0.002}$ \\
 SPARC       & no curation & $+0.100$ [$+0.052$, $+0.150$] & 0.0014 & $\mathbf{0.013}$ \\
@@ -853,29 +962,30 @@ full pool   & no curation & $+0.026$ [$-0.018$, $+0.066$] & 0.27 & 1 \\
 the pool curated by standard SPARC (0.480); 10 seeds per condition.
 Differences in mean best success rate with 95\% bootstrap CIs, Welch
 $p$-values, and Bonferroni-adjusted $p$-values across the nine tests shown
-(bold: adjusted $p < 0.05$). The metric rows reuse the original runs of
-Table~\ref{tab:training}; the anchor runs described in the text reproduce
+(bold: adjusted $p < 0.05$). The path length, jerk, and SAL rows reuse the
+original runs of Table~\ref{tab:training}; the anchor runs described in the text reproduce
 those runs exactly.}
 \label{tab:fullpool}
 \end{table}
 
-Table~\ref{tab:fullpool} gives three results. First, on can/mg every metric
-we originally trained on produces a worse policy than no curation in the
-literal sense of training on everything: TED by 0.166 (0.240 against
-0.406, a 41\% relative deficit), path length by 0.096, and jerk and SAL by
-0.074 each, all surviving correction across the nine tests. Under behavior
-cloning on this split, then, \rinse{}'s premise that filtering at least
-matches full-data training does not hold for either of its metrics, or for
-the two crude baselines. These comparisons confound \emph{which}
+Table~\ref{tab:fullpool} gives three results. First, on can/mg three of the
+four metrics we originally trained on produce a worse policy than no
+curation in the literal sense of training on everything: path length by
+0.096, and jerk and SAL by 0.074 each, all surviving correction across the
+nine tests. TED is lower by 0.040, which is not distinguishable from zero
+(adjusted $p = 0.77$). Under behavior cloning on this split, then,
+\rinse{}'s premise that filtering at least matches full-data training does
+not hold for SAL or for the two crude baselines, and for TED we find neither
+a gain nor a resolvable loss. These comparisons confound \emph{which}
 demonstrations are kept with \emph{how many}, since every curated pool is
 half the size; Table~\ref{tab:tests} isolates the first factor and the next
 result bounds the second.
 
 Second, halving the pool at random costs little: the full pool is above the
 random 50\% subset by 0.046 (CI $[+0.004, +0.086]$, adjusted $p = 0.52$) and
-above the second random draw by 0.026 (CI spanning zero). Most of each
-metric's deficit against the full pool is therefore attributable to the
-demonstrations it selects rather than to the halving.
+above the second random draw by 0.026 (CI spanning zero). Halving alone
+is therefore enough to account for TED's difference from the full pool, and for part but
+probably not all of the deficits of the other three.
 
 Third, a pool curated by \emph{standard} SPARC beats all three references:
 0.480 against 0.360 and 0.380 for the random halves and 0.406 for the full
@@ -923,12 +1033,12 @@ at all, which is what the length confound predicts. A curation gain
 reported for SAL on data of this kind is therefore a gain that length alone
 would have delivered.
 
-\subsection{Cross-architecture replication under a diffusion policy}
+\subsection{A smaller grid under a diffusion policy}
 \label{sec:crossarch}
 
 The grid above uses a single policy configuration, so on its own it cannot
 distinguish a property of the metric from a property of behavior cloning. We
-therefore replicated it under a diffusion policy on the same curated
+therefore trained a diffusion policy on some of the same curated
 subsets: same keep fraction, same 1950-demonstration pools, same 600 epochs
 of 500 gradient steps, same learning rate ($10^{-4}$), and the same
 evaluation protocol (50 rollouts, horizon 400, the same eight evaluation epochs, best of eight per seed).\footnote{Reporting the best checkpoint per seed is a
@@ -936,21 +1046,19 @@ maximum over the eight evaluations each run receives, and is therefore
 biased upward; both grids are evaluated eight times, so the bias is
 symmetric across architectures. Recomputing every comparison with the
 \emph{mean} over the eight evaluations instead leaves all conclusions
-intact, with one exception we record here: TED versus no curation under
-diffusion reaches $p = 0.0110$ under the mean estimator and would survive
-this architecture's correction threshold ($\alpha = 0.0125$), whereas under
-the reported best-of-eight estimator it does not ($p = 0.11$). TED versus
-random remains non-significant under both ($p = 0.12$ and $p = 0.17$). We
-report the conservative version throughout.} The policy is a conditional
+intact.} The policy is a conditional
 U-Net ($[256, 512, 1024]$
 down-dims, kernel 5, 8 groups, 256-dimensional diffusion-step embedding)
 with EMA (power 0.75), an observation horizon of 2, action horizon of 8, and
 prediction horizon of 16, using a DDIM noise scheduler with 10 inference
 steps. Batch size (256 vs.\ 100) and the sequence modeling are inherent to
 the architecture and are the only differences between the two grids beyond
-the policy architecture itself. We ran five conditions (TED, jerk, and the three
-references) with five seeds each; SAL and path length were not rerun, so the
-diffusion comparison covers two of the four metrics.
+the policy architecture itself. We report four conditions (jerk and the three
+references) with five seeds each; SAL and path length were not run. Version 1
+included a fifth condition labeled TED, which used the pool selected by the
+rotation artifact (0.092 $\pm$ 0.030, not distinguishable from random). We
+have not trained a diffusion policy on the corrected TED pool, so this grid
+says nothing about TED.
 
 \begin{table}[t]
 \centering
@@ -965,11 +1073,10 @@ no curation (2nd random 50\%) & 0.380 $\pm$ 0.063 & 0.120 $\pm$ 0.014 \\
 random 50\%             & 0.360 $\pm$ 0.061 & 0.116 $\pm$ 0.017 \\
 \midrule
 jerk                    & 0.332 $\pm$ 0.041 & 0.212 $\pm$ 0.030 \\
-TED                     & 0.240 $\pm$ 0.045 & 0.092 $\pm$ 0.030 \\
 \bottomrule
 \end{tabular}
 \caption{Mean best success rate under both policy configurations, restricted to the
-five conditions run under both. TED is the worst condition under each. Jerk
+four conditions reported under both. Jerk
 moves from indistinguishable-from-baseline under BC to above both baselines
 under diffusion, in the configuration we tested (provisional: five seeds,
 low success rates). Absolute rates are lower under diffusion in every
@@ -988,51 +1095,32 @@ $3.0$--$3.2\times$ (the two baselines).}
 metric & $\Delta$ [95\% CI] & $p$ & $\Delta$ [95\% CI] & $p$ \\
 \midrule
 jerk & $+0.096$ [$+0.068$, $+0.124$] & $\mathbf{0.0007}$ & $+0.092$ [$+0.064$, $+0.116$] & $\mathbf{0.0011}$ \\
-TED  & $-0.024$ [$-0.048$, $+0.004$] & 0.17 & $-0.028$ [$-0.052$, $+0.000$] & 0.11 \\
 \bottomrule
 \end{tabular}
 \caption{Diffusion-policy grid, same procedure as Table~\ref{tab:tests}:
 95\% bootstrap CIs on the difference (20{,}000 resamples) and Welch
 two-sample $p$-values. Bold marks comparisons surviving Bonferroni
-correction across the four tests reported for this architecture
-($\alpha = 0.05/4 = 0.0125$). Random and no-curation are again
+correction across the two tests reported for this architecture
+($\alpha = 0.05/2 = 0.025$). Random and no-curation are again
 indistinguishable ($\Delta = -0.004$, CI $[-0.020, +0.012]$).}
 \label{tab:crossarch_tests}
 \end{table}
 
-Three results follow, and they do not all point the same way.
+Two results follow.
 
-First, TED is the worst condition under both architectures (0.240 under BC,
-0.092 under diffusion). That is what one expects if the deficit belongs to
-the metric rather than to behavior cloning, and the replication is
-consistent with that part of the original finding. But the harm is statistically
-robust under BC only. Under diffusion the deficit is $-0.024$ against random
-and $-0.028$ against no curation, with intervals that admit zero, and
-neither survives correction. This is a statement about power rather than a
-refutation: at five seeds this grid resolves differences of roughly 0.054,
-essentially the same threshold we report for the BC grid, and TED's deficit
-falls below it. The defensible claim is that TED's \emph{ordering} holds
-across architectures while its \emph{harm} is demonstrated under BC only.
-Descriptively, and not as a tested comparison, the deficit is of broadly
-similar relative size in the two grids: 37\% of the no-curation baseline
-under BC and 23\% under diffusion. We report this to characterize how the
-compressed diffusion success scale relates to the absolute differences in
-Table~\ref{tab:crossarch_tests}, not as evidence that the two effects are
-equal.
-
-Second, jerk reverses sign. Under BC it is indistinguishable from both
+First, jerk reverses sign. Under BC it is indistinguishable from both
 baselines ($p \geq 0.06$); under diffusion it beats both by $+0.096$ and
 $+0.092$, and both comparisons survive correction. This is the largest
 effect in the diffusion grid, and it runs opposite to the behavior-cloning
 grid: a crude trajectory statistic, never proposed as a curation metric,
 shows curation value in the configuration we tested. The jerk
-pool also contains the most successes of any metric-curated pool in the
-diffusion grid (Table~\ref{tab:pools}), so the open question is less why it helps under
+pool also contains two-thirds more successes than a random one
+(Table~\ref{tab:pools}), so the open question is less why it helps under
 diffusion than why it does not under behavior cloning. With five seeds at
 success rates near 0.1--0.2, we treat the reversal as provisional. What may
 drive it is taken up below.
 
-Third, absolute success rates are lower under diffusion in every condition,
+Second, absolute success rates are lower under diffusion in every condition,
 by factors ranging from $1.6\times$ on the oracle (0.544 vs.\ 0.892) and on
 jerk (0.212 vs.\ 0.332) to $3.0$--$3.2\times$ on the two baselines, at a
 matched epoch and evaluation budget in which the diffusion runs in fact saw
@@ -1041,7 +1129,8 @@ uniform offset: it is widest on the two random pools and narrowest on the
 two pools with the highest share of successes.
 
 One explanation can be ruled out. The diffusion runs show no measurable
-improvement over the second half of training: averaged across all 25 runs,
+improvement over the second half of training: averaged across all 25 runs
+(including the five on the rotation-artifact pool),
 mean success in the last four evaluations exceeds the first four by
 $+0.017$, against a binomial noise floor of $0.044$ for 50-rollout
 evaluations, and only 3 of 25 runs improve by more than one noise standard
@@ -1067,12 +1156,10 @@ within-column comparisons, and the claims above are deliberately about
 ordering and sign rather than magnitude.
 
 We correct within each architecture, since each grid is a separate family of
-comparisons. Pooling all twelve tests instead ($\alpha = 0.05/12 = 0.00417$)
-changes nothing: TED's two BC comparisons and jerk's two diffusion
-comparisons still survive, and path length's $p = 0.0071$ still does not.
+comparisons. Pooling all ten tests instead ($\alpha = 0.05/10 = 0.005$)
+changes nothing: jerk's two diffusion comparisons still survive, and path length's $p = 0.0071$ still does not.
 
-Taken together, the replication is consistent with the metric-level reading of the TED
-result and simultaneously narrows the scope of any claim about smoothness
+This grid narrows the scope of any claim about smoothness
 metrics as a class. Which demonstrations are worth keeping is not a property
 of the demonstrations alone, and a curation result reported without naming
 the policy configuration it was measured on, architecture and action
@@ -1081,24 +1168,6 @@ answer.
 
 \section{Discussion}
 \label{sec:discussion}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{fig_qual_pair.pdf}
-\caption{\textbf{Failure stays inside the envelope; success does not.} A successful (left)
-and failed (right) can/mg demonstration, with end-effector position, TED's
-gripper-contact segment boundaries (red), the per-segment B\'ezier envelope
-(dashed), and the per-timestep envelope residual (bottom, orange bars are
-per-segment means). Both trajectories contain one high-deviation segment,
-but in the success it spans timesteps 12--96 and coincides with the
-descend-and-grasp, while in the failure it is confined to the initial
-free-space approach (0--24) and the remaining 126 steps are a flat tail of
-repeated gripper cycles that never completes a placement. TED averages over
-the alignment path and so rates the failure as the cleaner trajectory.
-Illustrative of the mechanism only; the quantitative claim is
-Figure~\ref{fig:main}b.}
-\label{fig:qual}
-\end{figure}
 
 \textbf{Skill and success are different targets.} \rinse{}'s SAL gives
 different verdicts depending on the label. Under an uncontrolled skill
@@ -1124,65 +1193,32 @@ we claim jerk is a good curation metric: its can/mg pool had two-thirds more
 successes than a random one, produced no gain over random selection under
 behavior cloning, and trained worse than the full pool.
 
-\textbf{Why TED is below chance on can/mg.} The quantitative account is the
-checkpoint one of Section~\ref{sec:mg}: TED rates the rollouts of an early,
-never-successful checkpoint as the smoothest in the pool, and within a
-checkpoint it does not separate outcomes. The qualitative account that
-follows is consistent with that and should be read with it in mind. The two
-demonstrations in Figure~\ref{fig:qual} come from different checkpoints (the
-failure from the third, the success from the seventh, whose success rate
-is 1\%), so the figure
-illustrates a contrast between policies at different stages of training,
-which is where the inversion lives, and not between two outcomes of one
-policy. TED's design premise is that
-partitioning at gripper-contact boundaries isolates task-relevant
-abruptness, and a plausible hypothesis going in was that this would let TED
-catch failures, since canonical structural failures are contact-boundary
-events. The data are consistent with a different and simpler mechanism.
-Figure~\ref{fig:qual} contrasts a successful and a failed can/mg
-demonstration. Both contain one high-deviation segment, but they differ in
-when it occurs and how much of the episode it spans. In the success, the
-high-residual segment runs from timestep 12 to 96 (84 of 150 steps, mean
-residual 0.259) and coincides with the descend-and-grasp: the end effector
-dips, the lateral axes swing, and the envelope cannot track the motion. In
-the failure, the only comparable deviation is the initial free-space
-approach (timesteps 0--24, mean residual 0.213); after that the trajectory
-settles into a flat tail in which the end effector holds height while the
-gripper opens and closes repeatedly without completing a placement, and
-every remaining segment has residual below 0.014. Because TED averages
-deviation over the DTW alignment path, a committed motion spanning half the
-episode raises the score substantially while a short approach transient is
-diluted by the smooth remainder. TED therefore rates the failure as the
-cleaner trajectory (0.042 vs.\ 0.144).
+\textbf{What we no longer claim about TED.} Version 1 said that TED is
+inverted on can/mg because successful manipulation requires committed,
+high-deviation motion while failure is smooth hovering, and illustrated this
+with one successful and one failed demonstration. The deviations in that
+figure were dominated by rotation-vector jumps, and with the corrected score
+there is no clear inversion on can/mg to explain. We withdraw the
+explanation and the figure. TED is below chance on lift/mg, but we have not
+studied why, and the earlier account should not be carried over to it.
 
-On can/mg, in other words, the later policies that sometimes succeed
-produce sustained high-deviation motion through the contact phase, while
-early policies produce low-amplitude hovering that the envelope follows
-closely. On lift/mg the same metric is above chance
-(Section~\ref{sec:lift}), so this is a description of one split. A
-metric that rewards agreement with a smoothed envelope is measuring
-commitment with the sign flipped. Within a policy that sometimes succeeds,
-jerk sees the same two behaviors from the other side, which may be why it
-and standard SPARC retain signal within checkpoints. A committed motion is
-large but smooth: it carries the end effector far from the envelope, but
-its accelerations change gradually, so its envelope deviation is high and
-its jerk is low. The failed hovering of such a policy is small but jittery:
-the end effector holds position through repeated gripper cycles, and what
-little it moves, it moves abruptly, so its envelope deviation is low and
-its jerk is high. This contrast is within-policy. Across checkpoints it does
-not hold in general: the fourth and fifth checkpoints never succeed and are
-the lowest-jerk rollouts in the split (Section~\ref{sec:training}). The two
-demonstrations in Figure~\ref{fig:qual} show both readings at once, with
-the success at a mean jerk of 71.6 against 124.1 for the failure while TED
-rates the failure cleaner. Across the whole split successful demonstrations
-have lower mean jerk than failed ones (85.7 vs.\ 112.8), the direction the
-0.706 AUROC reports, and within the last four checkpoints the gap is 85.6
-vs.\ 125.5.
-We stress that these panels illustrate a mechanism rather than
-establish it; the quantitative claims are the AUROCs of 0.376 and 0.706 in
-Figure~\ref{fig:main}b, and the per-demonstration TED scores we inspected
-(successes 0.144 and 0.079, failures 0.042, 0.042, and 0.017) are
-consistent with but not evidence for those numbers.
+\textbf{What TED does measure.} The corrected results are mixed rather than
+uniformly negative. On Square, TED separates better from worse operators at
+matched duration, in every operator pair, and in 26 of 27 length-matched
+pairs, while SAL falls to chance at matched duration. On Can most of its skill signal is duration.
+Against task success it is near chance on one split and below it on the
+other. That pattern matches how \rinse{} proposes to use it, on pools already
+filtered for success, better than it matches the use of removing failures
+from a mixed pool. We have not trained policies on TED-curated human data,
+which is where these results suggest it is most worth testing.
+
+\textbf{A lesson about auditing.} The error survived because its output was
+plausible: a published metric that failed a control, with a mechanism that
+could be drawn. Two cheap checks would have caught it. Rotating the world
+frame leaves the motion unchanged but moved the erroneous can/mg AUROC
+between 0.169 and 0.642, and simply counting the jumps in an episode
+gave nearly the same AUROC (0.368) as the score itself. We recommend
+both for any score that uses orientation.
 
 \section{Limitations}
 \label{sec:limitations}
@@ -1207,27 +1243,26 @@ failures, such as \mbox{REASSEMBLE}~\citep{reassemble} or
 DROID~\citep{droid}. Our downstream results cover two policy configurations (GMM behavior
 cloning and a diffusion policy); the detection results are policy-free. The
 cross-architecture grid of Section~\ref{sec:crossarch} carries three
-limitations of its own. It covers two of the four metrics, since SAL and
-path length were not rerun under diffusion, so the claim that TED ranks
-worst under both architectures rests on a five-condition subset on the
-diffusion side against a seven-condition grid on the BC side. It uses five
-seeds rather than ten, resolving differences of roughly 0.054; TED's
-diffusion deficit ($-0.028$, CI $[-0.052, +0.000]$) falls below that, which
-is why we report its ordering as replicating and its harm as established
-under BC only. And absolute success rates remain lower under diffusion in
+limitations of its own. It covers one of the four metrics, since SAL and
+path length were not run under diffusion and corrected TED has not been
+trained there. It uses five seeds rather than ten, resolving differences of
+roughly 0.054. And absolute success rates remain lower under diffusion in
 every condition (Section~\ref{sec:crossarch}); the training curves rule out
 under-training as the cause, and action parameterization is a candidate we
 have not yet tested, so we restrict cross-architecture claims to ordering
 and sign rather than magnitude.
 Our TED is a reimplementation from the \rinse{} appendix, not the authors'
-released code; a discrepancy with the reference implementation cannot be
-excluded, and we will replace it if code becomes available. Can's tightest
+released code. Version 1 of it was wrong, the appendix leaves the contact
+rule open, and the can/mg and lift/mg values depend on that rule
+(Table~\ref{tab:contact}); the training result covers one rule only. A
+further discrepancy with the reference implementation cannot be excluded,
+and we will replace ours if code becomes available. Can's tightest
 duration band retains only 7 negatives, all from one operator (Square's
 retains 13, 11 from one operator), and its role in our argument is
 corroborative, not primary. The BC downstream
 conditions use 10 seeds; at this power, differences smaller than roughly
-0.05 in mean success rate are not resolvable, which is why we report SAL and
-jerk as indistinguishable from the baselines rather than as harmful under
+0.05 in mean success rate are not resolvable, which is why we report TED,
+SAL, and jerk as indistinguishable from the baselines rather than as harmful under
 that architecture. The oracle training
 condition has a smaller pool (716 vs.\ 1950) and is reported as a ceiling,
 not a matched comparison. Finally, our success-label experiments use
@@ -1250,25 +1285,23 @@ Its SAL ranks episode duration: it matches the length baseline overall and
 within every operator pair, on two tasks, and is weak against task success
 on both fixed-length splits. That is largely a property of the published
 formula, since the standard SPARC definition is less length-dependent and
-separates successes from failures well on both splits. Its TED is below
-chance against success on can/mg, where it favors the rollouts of an early
-checkpoint, at chance within checkpoints, and above chance on lift/mg.
-Curating can/mg by TED costs a third of downstream behavior-cloning success
-against random selection of the same size, a result robust to correction
-for multiple comparisons and matched by the composition of the pool TED
-selects; the other three metrics we trained on are not distinguishable from
-random subsets. Against training on the full pool, all four metrics lose,
-TED by 0.166, while a pool curated by standard SPARC wins (0.480 against
-0.406). On can/mh, curating by SAL beats random selection but not the
+separates successes from failures well on both splits. Its TED does not
+separate successes from failures: it is near chance on can/mg and below it
+on lift/mg. It follows duration on Can but carries skill information beyond
+duration on Square. Curating can/mg by TED, or by any of the other three
+metrics we first trained on, is not distinguishable from random selection of
+the same size after correction. Against training on the full pool, SAL, jerk,
+and path length lose, TED is not distinguishable, and a pool curated by
+standard SPARC wins (0.480 against 0.406). On can/mh, curating by SAL beats random selection but not the
 episode-length baseline, so its curation gain there is the length gain. An
 oracle reaches 0.892 on the can/mg pool.
 
-Two things we reported earlier are weaker than we said. Raw jerk's advantage
-under duration matching is one pair of operators and does not generalize
-across the operators in the data. And the diffusion-policy replication, in
-which TED still ranks worst without a resolvable deficit and jerk moves
-above both baselines, rests on five seeds at low success rates in one action
-parameterization, and is provisional. What remains open is why a jerk-curated
+Two things we reported earlier do not stand. The inversion and downstream
+harm we attributed to TED came from an error in our implementation of its
+orientation term. Raw jerk's advantage under duration matching is one pair of
+operators and does not generalize across the operators in the data. The
+diffusion grid, in which jerk moves above both baselines, rests on five seeds
+at low success rates in one action parameterization, and is provisional. What remains open is why a jerk-curated
 pool with two-thirds more successes than a random one trains no better under
 behavior cloning, when a SPARC-curated pool with a similar surplus trains
 clearly better.

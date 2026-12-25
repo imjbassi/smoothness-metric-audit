@@ -84,11 +84,11 @@ mask keys: None
 1500 rollouts; T min/max 150/150; final-step success 243 (16.2%); any reward 316 (21.1%)
       success  any_reward     jerk     sal  sparc    ted  path_len
 ckpt                                                              
-0       0.000       0.000  168.478  53.927  5.079  0.048     2.141
-1       0.000       0.020  108.326  50.031  5.930  0.050     1.398
-2       0.000       0.000   97.729  46.101  5.909  0.073     1.040
-3       0.173       0.253  108.601  45.922  5.593  0.077     1.356
-4       0.637       0.780   90.337  47.569  4.205  0.041     1.541
+0       0.000       0.000  168.478  53.927  5.079  0.013     2.141
+1       0.000       0.020  108.326  50.031  5.930  0.008     1.398
+2       0.000       0.000   97.729  46.101  5.909  0.008     1.040
+3       0.173       0.253  108.601  45.922  5.593  0.009     1.356
+4       0.637       0.780   90.337  47.569  4.205  0.011     1.541
 
 ========================================================================
 D. lift/mg AUROC vs success (iid CI; within-checkpoint)
@@ -97,7 +97,7 @@ D. lift/mg AUROC vs success (iid CI; within-checkpoint)
   sal      0.643 [0.607, 0.679]   c3:0.537 c4:0.691
   sparc    0.891 [0.861, 0.919]   c3:0.739 c4:0.863
   path_len 0.431 [0.401, 0.462]   c3:0.245 c4:0.597
-  ted      0.669 [0.639, 0.700]   c3:0.612 c4:0.740
+  ted      0.388 [0.351, 0.424]   c3:0.320 c4:0.491
 can {'better_operator_1': [0], 'better_operator_2': [3], 'okay_operator_1': [5], 'okay_operator_2': [2], 'worse_operator_1': [4], 'worse_operator_2': [1]}
 square {'better_operator_1': [0], 'better_operator_2': [3], 'okay_operator_1': [5], 'okay_operator_2': [2], 'worse_operator_1': [4], 'worse_operator_2': [1]}
 
@@ -108,4 +108,4 @@ mask keys: None
 success label identical to v141 for 100.0%; max |SAL diff| 3.59e-11
   sal    AUROC 0.454 [0.432, 0.475]
   sparc  AUROC 0.871 [0.859, 0.883]
-lift any-reward label: {'jerk': 0.811, 'sal': 0.609, 'sparc': 0.847, 'ted': 0.639, 'path_len': 0.407}
+lift any-reward label: {'jerk': 0.811, 'sal': 0.609, 'sparc': 0.847, 'ted': 0.383, 'path_len': 0.407}

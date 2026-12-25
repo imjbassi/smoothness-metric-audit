@@ -6,13 +6,29 @@ An audit of published trajectory-smoothness curation metrics (SAL and TED,
 from *rinse*, arXiv:2604.23000) under episode-length controls, on real
 robomimic operator labels and task-success labels.
 
+**Correction.** Earlier versions of this repository and of both papers
+reported that TED is inverted against task success on can/mg (0.376) and that
+curating by it costs a third of downstream success. Both results came from an
+error in our implementation: it treated the rotation vector as ordinary
+coordinates, so the score counted 2-pi wraps of the representation as motion.
+With rotations compared as rotations, TED is near chance on can/mg (0.464) and
+a TED-curated pool trains as well as a random one (0.366 vs. 0.360, 10 seeds
+each). On can/mh TED mostly follows episode length; on square/mh it keeps its
+skill signal at matched duration (0.905). Results for the other metrics are
+unchanged. `ted_rotvec` in `scripts/metrics.py` and in the score files keeps
+the old version so the earlier numbers can be reproduced. The rinse paper does not
+say how gripper contact is detected, and TED's success numbers depend on that
+rule (`scripts/ted_checks.py`, `results/ted_checks.txt`). Of the files in
+`paper/`, only `paper.tex` is corrected; the older submission variants and
+`figures/fig_qual_pair` still show the withdrawn result.
+
 **Headline results**
 
 | setting | jerk | SAL | TED | episode length |
 |---|---|---|---|---|
-| can/mh, no length control (skill) | 0.584 | 0.952 | 0.558 | 0.957 |
-| can/mh, duration-matched (skill)  | 0.896\* | 0.628 | 0.359 | 0.485 |
-| can/mg, T fixed at 150 (success)  | 0.706 | 0.454 | 0.376 | 0.500 |
+| can/mh, no length control (skill) | 0.584 | 0.952 | 0.848 | 0.957 |
+| can/mh, duration-matched (skill)  | 0.896\* | 0.628 | 0.545 | 0.485 |
+| can/mg, T fixed at 150 (success)  | 0.706 | 0.454 | 0.464 | 0.500 |
 
 Detection AUROC. Above 0.500 = ranks quality correctly; below = inverted.
 
@@ -23,9 +39,10 @@ better-operator ones are from one person, and all 7 worse-operator ones are
 from another. Across the four better/worse operator pairs, with no length
 control, jerk's AUROC ranges from 0.28 to 0.97 (`results/reanalysis.txt`).
 
-Downstream (GMM-BC, 10 seeds): filtering can/mg by TED produces a **worse**
-policy than a random subset of the same size (0.240 vs. 0.360 and 0.380 for
-two independent random 50% draws). The second draw is called `nocuration` in
+Downstream (GMM-BC, 10 seeds): none of SAL, TED, jerk, or path length
+produces a policy distinguishable from a random subset of the same size after
+correction (TED 0.366 vs. 0.360 and 0.380 for two independent random 50%
+draws). The second draw is called `nocuration` in
 the configs and CSVs; it is not the full 3900-demonstration pool.
 
 ## Layout
