@@ -1,0 +1,33 @@
+can_mg 3900 716 13
+ ted_any   0.677 roll[0.660 0.695] ckpt[0.558 0.797] within 0.685 [0.49 0.56 0.65 0.73 0.83 0.65] kept 593
+ alg1_any  0.683 roll[0.666 0.699] ckpt[0.555 0.818] within 0.695 [0.5  0.57 0.67 0.74 0.83 0.67] kept 592
+ fr_any    0.815 roll[0.803 0.827] ckpt[0.721 0.901] within 0.676 [0.68 0.68 0.7  0.75 0.67 0.57] kept 716
+ nseg_any  0.613 roll[0.597 0.629] ckpt[0.480 0.767] within 0.490 [0.48 0.52 0.39 0.49 0.62 0.44] kept 469
+  contact in 2578 succ among 716 TED among contact 0.506
+ ted_both  0.812 roll[0.799 0.825] ckpt[0.739 0.890] within 0.810 [0.63 0.76 0.78 0.86 0.9  0.78] kept 691
+ alg1_both 0.811 roll[0.797 0.824] ckpt[0.733 0.885] within 0.810 [0.62 0.77 0.78 0.86 0.89 0.78] kept 692
+ fr_both   0.874 roll[0.864 0.886] ckpt[0.804 0.936] within 0.732 [0.74 0.71 0.79 0.77 0.71 0.66] kept 715
+ nseg_both 0.826 roll[0.815 0.838] ckpt[0.744 0.907] within 0.693 [0.69 0.75 0.62 0.76 0.71 0.65] kept 715
+  contact in 1716 succ among 715 TED among contact 0.641
+ ted_pads  0.828 roll[0.816 0.840] ckpt[0.751 0.900] within 0.830 [0.66 0.78 0.81 0.88 0.9  0.8 ] kept 694
+ alg1_pads 0.826 roll[0.812 0.839] ckpt[0.742 0.898] within 0.828 [0.64 0.78 0.81 0.88 0.89 0.8 ] kept 695
+ fr_pads   0.882 roll[0.872 0.893] ckpt[0.813 0.942] within 0.741 [0.75 0.72 0.81 0.77 0.72 0.66] kept 715
+ nseg_pads 0.847 roll[0.836 0.858] ckpt[0.760 0.912] within 0.742 [0.72 0.76 0.68 0.82 0.74 0.72] kept 715
+  contact in 1581 succ among 715 TED among contact 0.660
+lift_mg 1500 243 5
+ ted_any   0.435 roll[0.403 0.467] ckpt[0.119 0.717] within 0.228 [0.15 0.28] kept 80
+ alg1_any  0.446 roll[0.413 0.476] ckpt[0.135 0.729] within 0.244 [0.16 0.29] kept 92
+ fr_any    0.971 roll[0.961 0.980] ckpt[0.936 0.987] within 0.916 [0.9  0.93] kept 240
+ nseg_any  0.469 roll[0.440 0.497] ckpt[0.211 0.792] within 0.174 [0.23 0.14] kept 94
+  contact in 1153 succ among 243 TED among contact 0.236
+ ted_both  0.749 roll[0.716 0.779] ckpt[0.599 0.897] within 0.649 [0.66 0.64] kept 188
+ alg1_both 0.760 roll[0.726 0.792] ckpt[0.614 0.902] within 0.660 [0.67 0.65] kept 190
+ fr_both   0.976 roll[0.964 0.986] ckpt[0.956 0.983] within 0.937 [0.95 0.93] kept 240
+ nseg_both 0.836 roll[0.817 0.856] ckpt[0.640 0.911] within 0.507 [0.69 0.39] kept 240
+  contact in 571 succ among 238 TED among contact 0.564
+ ted_pads  0.759 roll[0.730 0.790] ckpt[0.600 0.925] within 0.673 [0.69 0.66] kept 193
+ alg1_pads 0.770 roll[0.741 0.801] ckpt[0.614 0.908] within 0.684 [0.7  0.68] kept 193
+ fr_pads   0.976 roll[0.964 0.987] ckpt[0.955 0.983] within 0.937 [0.95 0.93] kept 240
+ nseg_pads 0.854 roll[0.833 0.874] ckpt[0.697 0.927] within 0.540 [0.72 0.43] kept 240
+  contact in 528 succ among 238 TED among contact 0.565
+paired sparc 0.926 [0.888 0.957] corrT -0.02

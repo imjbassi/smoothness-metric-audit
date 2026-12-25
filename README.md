@@ -11,14 +11,22 @@ reported that TED is inverted against task success on can/mg (0.376) and that
 curating by it costs a third of downstream success. Both results came from an
 error in our implementation: it treated the rotation vector as ordinary
 coordinates, so the score counted 2-pi wraps of the representation as motion.
-With rotations compared as rotations, TED is near chance on can/mg (0.464) and
-a TED-curated pool trains as well as a random one (0.366 vs. 0.360, 10 seeds
-each). On can/mh TED mostly follows episode length; on square/mh it keeps its
-skill signal at matched duration (0.905). Results for the other metrics are
+With rotations compared as rotations, a TED-curated pool is not
+distinguishable from a random one (0.366 vs. 0.360, difference +0.006, 95% CI
+-0.044 to +0.054, 10 seeds each). On square/mh TED keeps its skill signal at
+matched duration (0.905); on can/mh the matched comparison is inconclusive. Results for the other metrics are
 unchanged. `ted_rotvec` in `scripts/metrics.py` and in the score files keeps
-the old version so the earlier numbers can be reproduced. The rinse paper does not
-say how gripper contact is detected, and TED's success numbers depend on that
-rule (`scripts/ted_checks.py`, `results/ted_checks.txt`). Of the files in
+the old version so the earlier numbers can be reproduced.
+
+**No claim about TED and task success.** The rinse paper does not say how
+gripper contact is detected, and the result depends on it. Across the rules we
+tried, TED's AUROC runs from 0.14 to 0.83 on can/mg and from 0.24 to 0.76 on
+lift/mg: 0.464 and 0.388 with the midpoint rule used for the training pool, and
+0.81 to 0.83 and 0.75 to 0.76 with true two-finger contact replayed from the
+simulator states. Part of the latter is simply whether the object was grasped.
+See `results/ted_checks.txt` and `results/ted_sim_contact.txt`.
+
+Of the files in
 `paper/`, only `paper.tex` is corrected; the older submission variants and
 `figures/fig_qual_pair` still show the withdrawn result.
 
@@ -28,7 +36,7 @@ rule (`scripts/ted_checks.py`, `results/ted_checks.txt`). Of the files in
 |---|---|---|---|---|
 | can/mh, no length control (skill) | 0.584 | 0.952 | 0.848 | 0.957 |
 | can/mh, duration-matched (skill)  | 0.896\* | 0.628 | 0.545 | 0.485 |
-| can/mg, T fixed at 150 (success)  | 0.706 | 0.454 | 0.464 | 0.500 |
+| can/mg, T fixed at 150 (success)  | 0.706 | 0.454 | 0.464\*\* | 0.500 |
 
 Detection AUROC. Above 0.500 = ranks quality correctly; below = inverted.
 
@@ -38,6 +46,8 @@ almost entirely from one pair of operators: of the 40 demonstrations compared
 better-operator ones are from one person, and all 7 worse-operator ones are
 from another. Across the four better/worse operator pairs, with no length
 control, jerk's AUROC ranges from 0.28 to 0.97 (`results/reanalysis.txt`).
+
+\*\* Midpoint contact rule; 0.14 to 0.83 across the rules we tried.
 
 Downstream (GMM-BC, 10 seeds): none of SAL, TED, jerk, or path length
 produces a policy distinguishable from a random subset of the same size after
@@ -52,6 +62,8 @@ scripts/     metric implementations, scoring, analysis, figures
 paper/       LaTeX source
 figures/     generated figures (PDF for LaTeX, PNG for preview)
 results/     scored CSVs and analysis output
+checks/      independent TED implementation, simulator-contact replay, rotated-frame check
+data/        training logs (ted-corrected-logs.tar.gz: the ten corrected-TED runs)
 configs/     robomimic training configs (35 = 7 conditions x 5 seeds)
 ```
 
@@ -108,6 +120,7 @@ nohup bash run_all.sh > train_log.txt 2>&1 &
 # 5. collect and plot
 python scripts/collect.py
 python scripts/figure.py
+# qualfig2.py draws the withdrawn figure; it is kept only for the record
 python scripts/qualfig2.py --hdf5 datasets/can/mg/low_dim_sparse_v141.hdf5 \
     --success demo_1832 --failure demo_753
 ```
@@ -116,8 +129,8 @@ python scripts/qualfig2.py --hdf5 datasets/can/mg/low_dim_sparse_v141.hdf5 \
 
 ## Caveats
 
-TED is reimplemented from the *rinse* appendix, not the authors' released
-code. SAL follows the published formula. Both are in `scripts/metrics.py`
+TED is reimplemented from the *rinse* appendix, not the authors' code. Its
+envelope simplifies Algorithm 1 (see the paper, Section 3.2). SAL follows the published formula. Both are in `scripts/metrics.py`
 and should be checked against reference implementations if those become
 available.
 
