@@ -1,6 +1,6 @@
-# Smoothness Ranks Skill, Not Success
+# An Audit of RINSE's Smoothness Curation Metrics
 
-**Curation Metrics Are a Post-Training Decision: Auditing Trajectory Smoothness for Adapting Robot Foundation Models** was accepted as a poster at the NeurIPS 2026 RoboPAD workshop ([OpenReview](https://openreview.net/forum?id=wj9Kj3hsJs)). It builds on the base preprint in this repository, *Smoothness Ranks Skill, Not Success: An Audit of Published Trajectory-Smoothness Curation Metrics Under Episode-Length Controls* ([arXiv:2610.17427](https://arxiv.org/abs/2610.17427)).
+**Curation Metrics Are a Post-Training Decision: Auditing Trajectory Smoothness for Adapting Robot Foundation Models** was accepted as a poster at the NeurIPS 2026 RoboPAD workshop ([OpenReview](https://openreview.net/forum?id=wj9Kj3hsJs)). It builds on the base preprint in this repository, *An Audit of RINSE's Smoothness Curation Metrics Under Episode-Length, Operator, and Checkpoint Controls* ([arXiv:2610.17427](https://arxiv.org/abs/2610.17427); version 1 was titled *Smoothness Ranks Skill, Not Success*).
 
 An audit of published trajectory-smoothness curation metrics (SAL and TED,
 from *rinse*, arXiv:2604.23000) under episode-length controls, on real
