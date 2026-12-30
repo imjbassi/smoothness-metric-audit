@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <float.h>
+#include <stdint.h>
 
 #define MAXK 64
 
@@ -186,8 +187,10 @@ double ted_exact(const double *cost, int n, double *total, int *steps) {
 /* whole score for many rollouts of possibly different length.
  * off: start row of each rollout in Z (length N+1)
  * segs/segoff: contact segments per rollout (pairs), offsets in pairs */
-void ted_batch(const double *Z, int d, const long *off, int N,
-               const int *segs, const long *segoff, double r, int k0,
+/* off/segoff are int64_t, matching the np.int64 arrays passed by checks/lib.py
+ * and consistent across LP64 (Linux) and LLP64 (Windows) platforms. */
+void ted_batch(const double *Z, int d, const int64_t *off, int N,
+               const int *segs, const int64_t *segoff, double r, int k0,
                int mref, double lam, int radius, double *score, double *stepres) {
     for (int q = 0; q < N; q++) {
         int n = (int)(off[q + 1] - off[q]);
@@ -294,8 +297,8 @@ static void envelope_lit(const double *x, int n, int d, int k0, int mref,
 }
 
 /* mode 0: position envelope as in the released code; mode 1: literal Alg. 1 */
-void rinse_batch(const double *P, const double *Q, const long *off, int N,
-                 const int *segs, const long *segoff, double r, int win,
+void rinse_batch(const double *P, const double *Q, const int64_t *off, int N,
+                 const int *segs, const int64_t *segoff, double r, int win,
                  double wori, int mode, double budget, double *score) {
     for (int q = 0; q < N; q++) {
         int n = (int)(off[q + 1] - off[q]);
@@ -339,8 +342,8 @@ void rinse_batch(const double *P, const double *Q, const long *off, int N,
 }
 
 /* the released recipe but with exact DTW instead of FastDTW */
-void ted_batch_exact(const double *Z, int d, const long *off, int N,
-                     const int *segs, const long *segoff, double r, int k0,
+void ted_batch_exact(const double *Z, int d, const int64_t *off, int N,
+                     const int *segs, const int64_t *segoff, double r, int k0,
                      int mref, double lam, double *score) {
     for (int q = 0; q < N; q++) {
         int n = (int)(off[q + 1] - off[q]);
@@ -360,7 +363,7 @@ void ted_batch_exact(const double *Z, int d, const long *off, int N,
 /* DTW score for envelopes computed elsewhere: position envelope E, smoothed
  * rotations from the window mean, angle between rotations */
 void rinse_env_batch(const double *P, const double *E, const double *Q,
-                     const long *off, int N, const int *segs, const long *segoff,
+                     const int64_t *off, int N, const int *segs, const int64_t *segoff,
                      int win, double wori, double *score) {
     for (int q = 0; q < N; q++) {
         int n = (int)(off[q + 1] - off[q]);

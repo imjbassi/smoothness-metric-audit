@@ -13,6 +13,10 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+.pytest_cache/
+
+# locally compiled C extension (build with `make tedlib`)
+checks/tedlib.so
 
 # latex build artifacts
 *.aux

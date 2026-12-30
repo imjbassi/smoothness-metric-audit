@@ -1,0 +1,13 @@
+# Pinned analysis, checks, and test environment (Python 3.11; see README).
+# These are the versions the checks and the pytest suite were last run with.
+# They do NOT include the training stack: the analysis code and tests never
+# import torch, robomimic, robosuite, or mujoco. See requirements-train.txt for
+# the separate, optional training environment.
+numpy==2.4.2
+scipy==1.17.0
+pandas==2.2.2
+scikit-learn==1.9.0
+h5py==3.16.0
+fastdtw==0.3.4
+matplotlib==3.10.8
+pytest==9.1.1

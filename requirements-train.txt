@@ -1,0 +1,19 @@
+# Optional training stack for reproducing the downstream GMM-BC / diffusion
+# grids (Python 3.11; see README "Training stack"). None of these packages are
+# imported by this repository's analysis code or tests.
+#
+# robomimic 0.5.0 is installed from a source checkout, not from PyPI:
+#   git clone https://github.com/ARISE-Initiative/robomimic.git robomimic
+#   git -C robomimic checkout ae5799f0fae05c4559ee1f9645b0f77eb5251929  # tag v0.5.0
+# The checkout must exist before `pip install -r requirements-train.txt` runs.
+#
+# torch and torchvision are intentionally not pinned here. The reported runs
+# used torch 2.13 (original grid, Python 3.11) and torch 2.14.1 (the v2 runs in
+# results/train_results_v2.csv, Python 3.10), and the wheel build has to match
+# the host CUDA driver. Install them first, for example:
+#   pip install torch==2.13.0 torchvision
+# then install this file.
+mujoco==2.3.2
+robosuite==1.4.1
+diffusers==0.11.1
+-e ./robomimic
